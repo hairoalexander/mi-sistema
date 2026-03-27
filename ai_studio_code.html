@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISTEMA DE ÉXITO INTEGRAL - HAIRO ALEXANDER</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --surface: #1e1e1e;
+            --accent: #3b82f6;
+            --text-main: #e0e0e0;
+            --text-dim: #a0a0a0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            transition: all 0.3s ease;
+        }
+        .card { background-color: var(--surface); border-radius: 12px; border: 1px solid #333; }
+        .input-dark {
+            background: #2a2a2a;
+            border: 1px solid #444;
+            color: white;
+            border-radius: 6px;
+            padding: 8px;
+        }
+        .btn-primary { background-color: #2563eb; transition: background 0.2s; }
+        .btn-primary:hover { background-color: #1d4ed8; }
+        .matte-shadow { box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+        .collapsible-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; }
+        .expanded { max-height: 5000px; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <header class="max-w-5xl mx-auto mb-10 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div>
+            <h1 class="text-3xl font-extrabold tracking-tighter text-white">SISTEMA DE ÉXITO INTEGRAL</h1>
+            <p class="text-blue-400 font-mono tracking-widest text-sm uppercase">Hairo Alexander Velazque Sánchez <span class="text-xs text-dim">(Dios Suprema)</span></p>
+        </div>
+        <div class="flex gap-2">
+            <button onclick="saveToDisk()" class="bg-emerald-700 hover:bg-emerald-600 px-4 py-2 rounded-lg text-sm font-bold">💾 GUARDAR PROGRESO</button>
+            <button onclick="resetData()" class="bg-red-900/50 hover:bg-red-800 px-4 py-2 rounded-lg text-sm">Borrar Todo</button>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- COLUMNA IZQUIERDA: ÁREAS Y EDICIÓN -->
+        <div class="lg:col-span-2 space-y-6">
+            <div id="areas-container" class="space-y-6">
+                <!-- Se inyecta dinámicamente -->
+            </div>
+            
+            <button onclick="addArea()" class="w-full py-4 border-2 border-dashed border-gray-600 rounded-xl text-dim hover:text-white hover:border-blue-500 transition-all">
+                + AGREGAR NUEVA ÁREA MAESTRA
+            </button>
+        </div>
+
+        <!-- COLUMNA DERECHA: DASHBOARD DE IA Y ANÁLISIS -->
+        <div class="lg:col-span-1">
+            <div class="sticky top-8 space-y-6">
+                <!-- IMPACTO GLOBAL -->
+                <div class="card p-6 matte-shadow border-t-4 border-blue-500">
+                    <h2 class="text-xl font-bold mb-4">IMPACTO GLOBAL</h2>
+                    <div class="text-6xl font-black text-center text-blue-500 mb-2" id="global-score">0.0</div>
+                    <div class="text-center text-dim text-sm uppercase tracking-widest">Puntaje Maestro</div>
+                </div>
+
+                <!-- DIAGNÓSTICO IA -->
+                <div class="card p-6 border-t-4 border-amber-500">
+                    <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+                        <span class="text-amber-500">🔍</span> NÚCLEO DE ANÁLISIS IA
+                    </h2>
+                    <div id="ai-insight" class="text-sm space-y-4">
+                        <p class="italic text-dim italic">"Cargando realidad del sistema..."</p>
+                    </div>
+                </div>
+
+                <!-- REGLA SUPREMA -->
+                <div class="card p-6 bg-blue-900/20 border border-blue-500/30">
+                    <h3 class="text-sm font-bold text-blue-400 mb-2 uppercase tracking-tighter">🚀 REGLA SUPREMA</h3>
+                    <p id="the-one-thing" class="text-white font-medium">Identificando el cuello de botella...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- TEMPLATE DE ELEMENTO (HIDDEN) -->
+    <script>
+        // --- DATA ESTRUCTURA INICIAL ---
+        let appState = {
+            areas: [
+                { id: '1', name: '🧍‍♂️ PERSONA', desc: 'Salud, mente y espíritu', subareas: [] },
+                { id: '2', name: '❤️ RELACIONES', desc: 'Pareja, familia y red social', subareas: [] },
+                { id: '3', name: '💼 CARRERA', desc: 'Propósito, finanzas y legado', subareas: [] },
+                { id: '4', name: '🏠 HOGAR', desc: 'Entorno inmediato y orden', subareas: [] },
+                { id: '5', name: '🌅 VIDA', desc: 'Experiencias y aventura', subareas: [] }
+            ]
+        };
+
+        // --- CORE LOGIC ---
+        function init() {
+            const saved = localStorage.getItem('hairo_state');
+            if (saved) {
+                appState = JSON.parse(saved);
+            }
+            render();
+        }
+
+        function saveData() {
+            localStorage.setItem('hairo_state', JSON.stringify(appState));
+            renderAnalysis();
+        }
+
+        function saveToDisk() {
+            saveData();
+            alert("Progreso guardado localmente con éxito, Hairo.");
+        }
+
+        function resetData() {
+            if(confirm("¿Estás seguro? Se borrará toda la estructura creada.")) {
+                localStorage.removeItem('hairo_state');
+                location.reload();
+            }
+        }
+
+        // --- RENDERIZADO ---
+        function render() {
+            const container = document.getElementById('areas-container');
+            container.innerHTML = '';
+
+            appState.areas.forEach((area, aIdx) => {
+                const areaDiv = document.createElement('div');
+                areaDiv.className = 'card p-6';
+                areaDiv.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-full">
+                            <input type="text" value="${area.name}" onchange="updateArea(${aIdx}, 'name', this.value)" class="bg-transparent text-xl font-bold text-white border-b border-transparent hover:border-gray-600 focus:border-blue-500 outline-none w-full">
+                            <input type="text" value="${area.desc}" onchange="updateArea(${aIdx}, 'desc', this.value)" placeholder="Descripción del área..." class="bg-transparent text-sm text-dim outline-none w-full mt-1">
+                        </div>
+                        <button onclick="removeArea(${aIdx})" class="text-red-900 hover:text-red-500 ml-2">✕</button>
+                    </div>
+                    
+                    <div id="subareas-${aIdx}" class="space-y-4 ml-4 border-l-2 border-gray-800 pl-4">
+                        ${renderSubareas(area.subareas, aIdx)}
+                    </div>
+
+                    <button onclick="addSubarea(${aIdx})" class="mt-4 text-xs font-bold text-blue-500 hover:text-blue-300">+ AGREGAR SUBÁREA</button>
+                `;
+                container.appendChild(areaDiv);
+            });
+            renderAnalysis();
+        }
+
+        function renderSubareas(subareas, aIdx) {
+            return subareas.map((sub, sIdx) => `
+                <div class="bg-black/20 p-4 rounded-lg">
+                    <div class="flex justify-between items-center mb-3">
+                        <input type="text" value="${sub.name}" onchange="updateSubarea(${aIdx}, ${sIdx}, 'name', this.value)" class="bg-transparent font-semibold text-gray-300 outline-none">
+                        <button onclick="removeSubarea(${aIdx}, ${sIdx})" class="text-xs text-gray-600 hover:text-red-500">Eliminar</button>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        ${renderElements(sub.elements || [], aIdx, sIdx)}
+                    </div>
+                    
+                    <button onclick="addElement(${aIdx}, ${sIdx})" class="mt-3 text-[10px] bg-gray-800 px-2 py-1 rounded text-gray-400 hover:bg-gray-700 uppercase tracking-widest">+ Elemento</button>
+                </div>
+            `).join('');
+        }
+
+        function renderElements(elements, aIdx, sIdx) {
+            return elements.map((el, eIdx) => {
+                const score = (parseFloat(el.c) + parseFloat(el.h)) * parseFloat(el.a);
+                return `
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-center border-t border-gray-800 pt-3">
+                        <div class="md:col-span-1">
+                            <input type="text" value="${el.name}" onchange="updateElement(${aIdx}, ${sIdx}, ${eIdx}, 'name', this.value)" class="bg-transparent text-sm w-full outline-none text-blue-200" placeholder="Meta/Hábito">
+                            <input type="text" value="${el.significado || ''}" onchange="updateElement(${aIdx}, ${sIdx}, ${eIdx}, 'significado', this.value)" class="bg-transparent text-[10px] text-dim w-full italic" placeholder="¿Qué significa esto para mí?">
+                        </div>
+                        <div class="flex gap-2 justify-between md:col-span-2">
+                            <div class="flex flex-col items-center">
+                                <span class="text-[9px] text-dim">C</span>
+                                <input type="number" min="0" max="5" value="${el.c}" oninput="updateElement(${aIdx}, ${sIdx}, ${eIdx}, 'c', this.value)" class="w-10 input-dark text-center text-xs">
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <span class="text-[9px] text-dim">H</span>
+                                <input type="number" min="0" max="5" value="${el.h}" oninput="updateElement(${aIdx}, ${sIdx}, ${eIdx}, 'h', this.value)" class="w-10 input-dark text-center text-xs">
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <span class="text-[9px] text-dim">A</span>
+                                <input type="number" min="0" max="5" value="${el.a}" oninput="updateElement(${aIdx}, ${sIdx}, ${eIdx}, 'a', this.value)" class="w-10 input-dark text-center text-xs">
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] text-dim block">SCORE</span>
+                            <span class="font-mono font-bold ${score > 30 ? 'text-green-500' : 'text-amber-500'}">${score.toFixed(1)}</span>
+                            <button onclick="removeElement(${aIdx}, ${sIdx}, ${eIdx})" class="ml-2 text-gray-700 hover:text-red-500">✕</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- ACCIONES ---
+        function addArea() {
+            appState.areas.push({ id: Date.now().toString(), name: 'Nueva Área', desc: '', subareas: [] });
+            saveData(); render();
+        }
+        function removeArea(idx) { appState.areas.splice(idx, 1); saveData(); render(); }
+        function updateArea(idx, key, val) { appState.areas[idx][key] = val; saveData(); }
+
+        function addSubarea(aIdx) {
+            appState.areas[aIdx].subareas.push({ name: 'Nueva Subárea', elements: [] });
+            saveData(); render();
+        }
+        function removeSubarea(aIdx, sIdx) { appState.areas[aIdx].subareas.splice(sIdx, 1); saveData(); render(); }
+        function updateSubarea(aIdx, sIdx, key, val) { appState.areas[aIdx].subareas[sIdx][key] = val; saveData(); }
+
+        function addElement(aIdx, sIdx) {
+            appState.areas[aIdx].subareas[sIdx].elements.push({ name: '', significado: '', c: 0, h: 0, a: 0 });
+            saveData(); render();
+        }
+        function removeElement(aIdx, sIdx, eIdx) { appState.areas[aIdx].subareas[sIdx].elements.splice(eIdx, 1); saveData(); render(); }
+        function updateElement(aIdx, sIdx, eIdx, key, val) { 
+            appState.areas[aIdx].subareas[sIdx].elements[eIdx][key] = val; 
+            saveData();
+            // No hacemos render() completo para no perder el foco, solo actualizamos score visualmente
+            updateDisplayScores();
+        }
+
+        // --- CÁLCULOS Y ANÁLISIS IA ---
+        function updateDisplayScores() {
+            renderAnalysis();
+        }
+
+        function renderAnalysis() {
+            let totalScore = 0;
+            let count = 0;
+            let elementsList = [];
+
+            appState.areas.forEach(a => {
+                a.subareas.forEach(s => {
+                    s.elements.forEach(e => {
+                        const score = (parseFloat(e.c) + parseFloat(e.h)) * parseFloat(e.a);
+                        totalScore += score;
+                        count++;
+                        elementsList.push({ ...e, score, areaName: a.name });
+                    });
+                });
+            });
+
+            const avg = count > 0 ? (totalScore / count) : 0;
+            document.getElementById('global-score').innerText = avg.toFixed(1);
+
+            // Diagnóstico IA
+            const aiDiv = document.getElementById('ai-insight');
+            let insight = "";
+
+            if(count === 0) {
+                insight = `<p class="text-dim italic">"El sistema está vacío. Define tu realidad para empezar el análisis."</p>`;
+            } else {
+                // Lógica de detección de patrones
+                const lowActitude = elementsList.filter(e => e.a < 3 && (parseFloat(e.c) + parseFloat(e.h)) > 6);
+                const lowSkill = elementsList.filter(e => e.c > 3 && e.h < 2);
+                
+                if(lowActitude.length > 0) {
+                    insight += `<p class="text-red-400 font-bold">⚠️ Falla de Actitud Detectada:</p><p class="mb-3">En "${lowActitude[0].name}" sabes qué hacer y puedes hacerlo, pero no estás ejecutando con la energía necesaria. Estás quemando combustible en punto muerto.</p>`;
+                }
+                
+                if(lowSkill.length > 0) {
+                    insight += `<p class="text-amber-400 font-bold">🧠 Brecha de Habilidad:</p><p class="mb-3">En "${lowSkill[0].name}" tienes la teoría pero te falta la práctica. Deja de leer y empieza a ensuciarte las manos.</p>`;
+                }
+
+                if(avg < 10) {
+                    insight += `<p class="text-white">Estado Actual: <span class="text-red-500">Supervivencia.</span> No hay dominio en ninguna área crítica.</p>`;
+                } else if (avg > 35) {
+                    insight += `<p class="text-white">Estado Actual: <span class="text-emerald-500">Dominio.</span> Estás operando en un nivel superior al promedio.</p>`;
+                } else {
+                    insight += `<p class="text-white">Estado Actual: <span class="text-blue-400">Construcción.</span> Progreso estable pero con puntos de fuga.</p>`;
+                }
+            }
+            aiDiv.innerHTML = insight;
+
+            // La Regla Suprema
+            const prioritized = elementsList.sort((a,b) => a.score - b.score)[0];
+            const oneThingEl = document.getElementById('the-one-thing');
+            if(prioritized) {
+                oneThingEl.innerHTML = `Si solo mejoras UNA cosa ahora, es esta: <br><span class="text-blue-400 font-bold text-lg uppercase">${prioritized.name}</span> <span class="text-xs text-dim">(${prioritized.areaName})</span>`;
+            } else {
+                oneThingEl.innerText = "Define un objetivo para priorizar.";
+            }
+        }
+
+        // Iniciar
+        init();
+    </script>
+</body>
+</html>
